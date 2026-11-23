@@ -70,6 +70,12 @@ public class MainActivity extends Activity {
             }
         });
 
+        // Android 13+: back gesture via OnBackInvokedCallback (required on Android 16).
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
@@ -85,8 +91,12 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override
-    public void onBackPressed() {
-        // Let the page close its menu first, then go back through tools, then exit.
+    public void onBackPressed() {   // Android 12 and older
+        handleBack();
+    }
+
+    /** Close the page's menu first, then go back through tools, then exit. */
+    private void handleBack() {
         web.evaluateJavascript("window.appBack ? window.appBack() : 'web'", result -> {
             String r = result == null ? "" : result.replace("\"", "");
             if ("handled".equals(r)) return;

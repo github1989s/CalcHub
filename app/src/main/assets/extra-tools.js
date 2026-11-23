@@ -593,3 +593,19 @@ V.home=()=>{
     document.querySelectorAll('.hsec').forEach(sec=>{if(sec.dataset.sec){sec.style.display=q?'none':'';return}let vis=0;sec.querySelectorAll('a').forEach(a=>{const show=!q||q.split(/\s+/).every(w=>a.dataset.t.includes(w));a.style.display=show?'':'none';if(show)vis++});sec.style.display=vis?'':'none';if(vis)any=true});
     $('#hnone').style.display=any?'none':''});
 };
+
+/* ---------- About & privacy ---------- */
+const APP_VERSION='2.1';
+V.about=()=>{
+  $('#view').innerHTML=`<div class="card">${head('About CalcHub','Version '+APP_VERSION+' · '+TOOLS.length+' calculators and converters')}
+  <h3 style="margin:18px 0 6px;font-size:16px">🔒 Privacy</h3>
+  <p style="margin:0">CalcHub works completely offline. It has no account or login, no ads and no trackers. It does not ask for any permissions, and it cannot use the internet.</p>
+  <p>Your numbers, calculator history and settings are saved only on this phone. Nothing is sent anywhere. To delete them, clear the app's storage or uninstall the app.</p>
+  <h3 style="margin:18px 0 6px;font-size:16px">⚠️ Disclaimer</h3>
+  <p style="margin:0">Results are estimates for general information. Tax rules, interest rates and currency rates change, so check important numbers with your bank, a tax adviser or an official source before making decisions. Health tools are not medical advice; talk to a doctor about your health.</p>
+  <h3 style="margin:18px 0 6px;font-size:16px">💛 Free for everyone</h3>
+  <p style="margin:0">CalcHub is free, with no in-app purchases.</p>
+  <button class="copy" id="clearall" style="margin-top:18px">Clear my saved data on this phone</button></div>`;
+  $('#clearall').onclick=()=>{if(confirm('Delete calculator history, saved inputs and settings on this phone?')){try{localStorage.clear()}catch(e){}location.hash='';location.reload()}};
+};
+(()=>{const h=V.home;V.home=()=>{h();$('#view').insertAdjacentHTML('beforeend','<p class="note" style="margin-top:28px;text-align:center"><a href="#about" style="color:var(--accent)">About · Privacy · Disclaimer</a> · v'+APP_VERSION+'</p>')}})();

@@ -174,7 +174,7 @@ function buildNav(filter=''){
     if(t.g!==last){html+=`<div class="group">${t.g}</div>`;last=t.g}
     html+=`<a href="#${t.id}" data-id="${t.id}"><span class="e">${t.e}</span>${t.t}</a>`;
   });
-  $('#nav').innerHTML=html||'<div class="note" style="padding:8px">No match</div>';
+  $('#nav').innerHTML=(html||'<div class="note" style="padding:8px">No match</div>')+'<div class="group">App</div><a href="#about" data-id="about"><span class="e">ℹ️</span>About &amp; Privacy</a>';
   markNav();
 }
 function markNav(){const id=location.hash.slice(1);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===id))}
@@ -498,7 +498,7 @@ V.fuelcost=()=>{
 function route(){
   V._key=null;const id=location.hash.slice(1);(V[id]||V.home)();markNav();
   $('#side').classList.remove('open');window.scrollTo(0,0);
-  const t=TOOLS.find(x=>x.id===id);$('#tbt').textContent=t?t.t:'CalcHub';document.title=(t?t.t+' · ':'')+'All-in-One Calculator & Converter';
+  const t=TOOLS.find(x=>x.id===id);$('#tbt').textContent=t?t.t:id==='about'?'About':'CalcHub';document.title=(t?t.t+' · ':'')+'All-in-One Calculator & Converter';
 }
 document.addEventListener('keydown',e=>{V._key&&V._key(e)});
 window.addEventListener('hashchange',route);
