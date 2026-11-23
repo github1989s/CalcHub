@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.calchub.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.calchub.app"
+        minSdk 24
+        targetSdk 35
+        versionCode 3
+        versionName "2.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../keystore/calchub-release.jks")
+            storePassword "calchub123"
+            keyAlias "calchub"
+            keyPassword "calchub123"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

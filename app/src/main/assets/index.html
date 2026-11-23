@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>All-in-One Calculator & Converter</title>
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#fff;--ink:#16181d;--muted:#667085;--line:#e4e7ec;
+  --accent:#2f6fed;--accent-ink:#fff;--accent-soft:#e8f0fe;--key:#f2f4f7;--key-hi:#e4e7ec;--good:#12805c;
+  --radius:14px;
+}
+[data-theme=dark]{
+  --bg:#0f1115;--panel:#181b21;--ink:#eceef2;--muted:#98a2b3;--line:#2a2f38;
+  --accent:#5b8cff;--accent-ink:#0b0d12;--accent-soft:#1d2840;--key:#222731;--key-hi:#2c323e;--good:#3ccf91;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;justify-content:space-between;margin:0 6px 14px}
+.brand h1{font-size:17px;margin:0;font-weight:700}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:16px}
+#search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:12px}
+.group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 8px 6px;font-weight:600}
+nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--key)}
+nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav a span.e{width:20px;text-align:center}
+main{padding:28px clamp(16px,4vw,48px);max-width:900px;width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+h2{margin:0 0 4px;font-size:22px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+.swap{height:44px;width:44px;border-radius:10px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer;font-size:18px}
+.result{margin-top:18px;padding:16px 18px;background:var(--accent-soft);border-radius:12px}
+.result .big{font-size:26px;font-weight:700;color:var(--accent);overflow-wrap:anywhere;word-break:normal;line-height:1.25}
+.result .lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px}
+.result .lines div small{display:block;color:var(--muted);font-size:12px}
+.result .lines div b{font-size:18px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+td{padding:7px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-family:ui-monospace,'Roboto Mono',monospace;font-size:13px}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:7px 14px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+/* calculator */
+.calc{max-width:420px}
+.disp{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;text-align:right;min-height:92px}
+.disp .expr{font-family:ui-monospace,'Roboto Mono',monospace;color:var(--muted);font-size:15px;min-height:22px;word-break:break-all}
+.disp .val{font-size:34px;font-weight:700;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.keys button{height:50px;border:0;border-radius:10px;background:var(--key);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.keys button:hover{background:var(--key-hi)}
+.keys button.op{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.keys button.eq{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.keys button.fn{font-size:14px}
+.hist{margin-top:14px;font-size:13px;color:var(--muted);font-family:ui-monospace,'Roboto Mono',monospace;max-height:140px;overflow:auto}
+.hist div{cursor:pointer;padding:3px 0}
+.menu{display:none}
+textarea{resize:vertical;font-family:ui-monospace,'Roboto Mono',monospace;font-size:14px;line-height:1.5}
+.btn{margin-top:14px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;padding:11px 18px;cursor:pointer}
+.result table{margin-top:12px}
+.result table td{overflow-wrap:break-word}
+.result table td:not(:first-child){text-align:right;font-family:ui-monospace,'Roboto Mono',monospace;font-size:12.5px;padding-left:8px}
+.result table tr:not(:has(td:nth-child(3))) td:last-child{white-space:normal}
+.result table td:nth-child(n+2){white-space:nowrap}
+.result table tr:not(:has(td:nth-child(3))) td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+#hsearch{margin:4px 0 6px;font-size:16px}
+.hsec .group{margin-top:20px}
+.home-grid{margin-top:8px}
+.topbar{display:none}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.keys button:active,.swap:active,.iconbtn:active{filter:brightness(.9)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.home-grid a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.home-grid a:hover{border-color:var(--accent)}
+.home-grid a .e{font-size:22px;display:block;margin-bottom:6px}
+.copy{margin-left:8px;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:3px 8px;cursor:pointer;vertical-align:middle}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 auto 0 0;width:280px;z-index:20;transform:translateX(-100%);transition:transform .2s}
+  aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;margin:0 -16px}
+  .topbar .menu{display:inline-block}
+  .topbar b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{padding:16px;padding-top:0}
+  #view{padding-top:16px}
+  .calc{max-width:none}
+  .keys button{height:54px}
+  .card{padding:18px}
+  .row{grid-template-columns:1fr}
+  .swap{justify-self:center;transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+  <div class="brand"><h1>🧮 CalcHub</h1><button class="iconbtn" id="theme" title="Toggle theme">🌓</button></div>
+  <input id="search" placeholder="Search tools…" autocomplete="off">
+  <nav id="nav"></nav>
+</aside>
+<main>
+  <div class="topbar"><button class="iconbtn menu" id="menu">☰</button><b id="tbt">CalcHub</b><button class="iconbtn" id="theme2" title="Toggle theme">🌓</button></div>
+  <div id="view"></div>
+</main>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const fmt=(n,d=6)=>{if(!isFinite(n))return '—';const a=Math.abs(n);if(a!==0&&(a<1e-6||a>=1e15))return n.toExponential(d>4?6:d);return Number(n.toFixed(d)).toLocaleString('en-IN',{maximumFractionDigits:d})};
+const inr=n=>isFinite(n)?'₹'+Number(n.toFixed(2)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const num=id=>parseFloat(document.getElementById(id).value);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- UNIT DATA ---------- */
+const U={
+length:{name:'Length',e:'📏',units:{'Millimetre (mm)':0.001,'Centimetre (cm)':0.01,'Metre (m)':1,'Kilometre (km)':1000,'Inch (in)':0.0254,'Foot (ft)':0.3048,'Yard (yd)':0.9144,'Mile (mi)':1609.344,'Nautical mile':1852,'Micrometre (µm)':1e-6,'Nanometre (nm)':1e-9,'Light year':9.4607e15},def:['Metre (m)','Centimetre (cm)']},
+area:{name:'Area',e:'⬛',units:{'Square metre (m²)':1,'Square centimetre (cm²)':1e-4,'Square kilometre (km²)':1e6,'Square foot (ft²)':0.09290304,'Square inch (in²)':0.00064516,'Square yard / Gaj':0.83612736,'Acre':4046.8564224,'Hectare':10000,'Square mile':2589988.11,'Guntha':101.17141056,'Cent':40.468564224,'Kanal':505.857,'Marla':25.2929},def:['Square foot (ft²)','Square metre (m²)'],note:'Indian land units like bigha vary by state, so they are not included. Gaj = square yard; Kanal/Marla use Punjab standard.'},
+volume:{name:'Volume',e:'🧪',units:{'Millilitre (ml)':0.001,'Litre (L)':1,'Cubic metre (m³)':1000,'Cubic centimetre (cc)':0.001,'Teaspoon':0.00492892,'Tablespoon':0.0147868,'Cup (US)':0.24,'Fluid ounce (US)':0.0295735,'Pint (US)':0.473176,'Gallon (US)':3.78541,'Gallon (UK)':4.54609,'Cubic foot':28.3168,'Cubic inch':0.0163871},def:['Litre (L)','Gallon (US)']},
+weight:{name:'Weight / Mass',e:'⚖️',units:{'Milligram (mg)':1e-6,'Gram (g)':0.001,'Kilogram (kg)':1,'Tonne':1000,'Quintal':100,'Ounce (oz)':0.028349523125,'Pound (lb)':0.45359237,'Stone':6.35029318,'Carat':0.0002,'Tola':0.0116638,'US ton':907.18474},def:['Kilogram (kg)','Pound (lb)']},
+temperature:{name:'Temperature',e:'🌡️',units:{'Celsius (°C)':0,'Fahrenheit (°F)':0,'Kelvin (K)':0},def:['Celsius (°C)','Fahrenheit (°F)'],special:'temp'},
+speed:{name:'Speed',e:'🚀',units:{'Metre/second':1,'Kilometre/hour':1/3.6,'Mile/hour':0.44704,'Knot':0.514444,'Foot/second':0.3048,'Mach':343},def:['Kilometre/hour','Mile/hour']},
+time:{name:'Time',e:'⏱️',units:{'Millisecond':0.001,'Second':1,'Minute':60,'Hour':3600,'Day':86400,'Week':604800,'Month (avg)':2629746,'Year (365 d)':31536000,'Decade':315360000},def:['Hour','Minute']},
+data:{name:'Data Storage',e:'💾',units:{'Bit':0.125,'Byte (B)':1,'Kilobyte (KB)':1e3,'Megabyte (MB)':1e6,'Gigabyte (GB)':1e9,'Terabyte (TB)':1e12,'Petabyte (PB)':1e15,'Kibibyte (KiB)':1024,'Mebibyte (MiB)':1048576,'Gibibyte (GiB)':1073741824,'Tebibyte (TiB)':1099511627776},def:['Gigabyte (GB)','Megabyte (MB)']},
+energy:{name:'Energy',e:'⚡',units:{'Joule (J)':1,'Kilojoule (kJ)':1000,'Calorie (cal)':4.184,'Kilocalorie (kcal)':4184,'Watt-hour (Wh)':3600,'Kilowatt-hour / Unit (kWh)':3.6e6,'Electronvolt (eV)':1.602176634e-19,'BTU':1055.06},def:['Kilocalorie (kcal)','Kilojoule (kJ)']},
+power:{name:'Power',e:'🔌',units:{'Watt (W)':1,'Kilowatt (kW)':1000,'Megawatt (MW)':1e6,'Horsepower (hp)':745.7,'Metric horsepower (PS)':735.499,'BTU/hour':0.293071},def:['Kilowatt (kW)','Horsepower (hp)']},
+pressure:{name:'Pressure',e:'🎈',units:{'Pascal (Pa)':1,'Kilopascal (kPa)':1000,'Bar':1e5,'PSI':6894.757,'Atmosphere (atm)':101325,'mmHg / Torr':133.322},def:['PSI','Bar']},
+angle:{name:'Angle',e:'📐',units:{'Degree (°)':Math.PI/180,'Radian':1,'Gradian':Math.PI/200,'Arcminute':Math.PI/10800,'Arcsecond':Math.PI/648000,'Revolution':2*Math.PI},def:['Degree (°)','Radian']},
+fuel:{name:'Fuel Economy',e:'⛽',units:{'Kilometre/litre':0,'Litre/100 km':0,'Miles/gallon (US)':0,'Miles/gallon (UK)':0},def:['Kilometre/litre','Miles/gallon (US)'],special:'fuel'}
+};
+// toward km/L
+const fuelTo={'Kilometre/litre':v=>v,'Litre/100 km':v=>100/v,'Miles/gallon (US)':v=>v*0.425144,'Miles/gallon (UK)':v=>v*0.354006};
+const fuelFrom={'Kilometre/litre':v=>v,'Litre/100 km':v=>100/v,'Miles/gallon (US)':v=>v/0.425144,'Miles/gallon (UK)':v=>v/0.354006};
+const tempTo={'Celsius (°C)':v=>v,'Fahrenheit (°F)':v=>(v-32)*5/9,'Kelvin (K)':v=>v-273.15};
+const tempFrom={'Celsius (°C)':v=>v,'Fahrenheit (°F)':v=>v*9/5+32,'Kelvin (K)':v=>v+273.15};
+
+/* Currency: units per 1 USD, approx. early Nov 2026 */
+const CUR_DEFAULT={INR:94.5,USD:1,EUR:0.893,GBP:0.741,JPY:158,AED:3.6725,SAR:3.75,AUD:1.425,CAD:1.396,SGD:1.30,CHF:0.815,CNY:7.12,HKD:7.78,NZD:1.77,THB:31.6,MYR:4.23,NPR:151.2,BDT:122,LKR:300,PKR:282,QAR:3.64,KWD:0.307,OMR:0.385,ZAR:17.6,KRW:1390,RUB:80};
+const CUR_NAMES={INR:'Indian Rupee ₹',USD:'US Dollar $',EUR:'Euro €',GBP:'British Pound £',JPY:'Japanese Yen ¥',AED:'UAE Dirham',SAR:'Saudi Riyal',AUD:'Australian Dollar',CAD:'Canadian Dollar',SGD:'Singapore Dollar',CHF:'Swiss Franc',CNY:'Chinese Yuan',HKD:'Hong Kong Dollar',NZD:'New Zealand Dollar',THB:'Thai Baht',MYR:'Malaysian Ringgit',NPR:'Nepalese Rupee',BDT:'Bangladeshi Taka',LKR:'Sri Lankan Rupee',PKR:'Pakistani Rupee',QAR:'Qatari Riyal',KWD:'Kuwaiti Dinar',OMR:'Omani Rial',ZAR:'South African Rand',KRW:'South Korean Won',RUB:'Russian Ruble'};
+let CUR=Object.assign({},CUR_DEFAULT,store.get('cur_rates',{}));
+
+/* ---------- TOOLS ---------- */
+const TOOLS=[
+ {g:'Calculators',id:'calculator',e:'🧮',t:'Scientific Calculator'},
+ {g:'Calculators',id:'percentage',e:'％',t:'Percentage'},
+ {g:'Calculators',id:'gst',e:'🧾',t:'GST Calculator'},
+ {g:'Calculators',id:'discount',e:'🏷️',t:'Discount'},
+ {g:'Calculators',id:'tip',e:'🍽️',t:'Tip & Bill Split'},
+ {g:'Finance',id:'emi',e:'🏦',t:'Loan EMI'},
+ {g:'Finance',id:'sip',e:'📈',t:'SIP / Lumpsum'},
+ {g:'Finance',id:'interest',e:'💰',t:'Simple & Compound Interest'},
+ {g:'Finance',id:'fd',e:'🏛️',t:'FD / RD'},
+ {g:'Health & Life',id:'bmi',e:'🩺',t:'BMI'},
+ {g:'Health & Life',id:'age',e:'🎂',t:'Age'},
+ {g:'Health & Life',id:'datediff',e:'📅',t:'Date Difference'},
+ {g:'Health & Life',id:'fuelcost',e:'🚗',t:'Trip Fuel Cost'},
+ {g:'Converters',id:'currency',e:'💱',t:'Currency (₹ ⇄ $ …)'},
+ ...Object.entries(U).map(([k,v])=>({g:'Converters',id:k,e:v.e,t:v.name})),
+ {g:'Converters',id:'base',e:'🔢',t:'Number Base (Bin/Hex)'},
+ {g:'Converters',id:'words',e:'🔤',t:'Number to Words / Lakh-Crore'},
+];
+
+function buildNav(filter=''){
+  const f=filter.toLowerCase();let html='',last='';
+  TOOLS.filter(t=>!f||(t.t+' '+t.id+' '+(t.k||'')).toLowerCase().includes(f)).forEach(t=>{
+    if(t.g!==last){html+=`<div class="group">${t.g}</div>`;last=t.g}
+    html+=`<a href="#${t.id}" data-id="${t.id}"><span class="e">${t.e}</span>${t.t}</a>`;
+  });
+  $('#nav').innerHTML=html||'<div class="note" style="padding:8px">No match</div>';
+  markNav();
+}
+function markNav(){const id=location.hash.slice(1);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===id))}
+
+const V={};
+function head(t,s){return `<h2>${t}</h2><p class="sub">${s}</p>`}
+function opts(list,sel){return list.map(u=>`<option${u===sel?' selected':''}>${u}</option>`).join('')}
+function bind(ids,fn){ids.forEach(i=>{const el=document.getElementById(i);el&&el.addEventListener('input',fn)});fn()}
+
+/* Home */
+V.home=()=>{
+  $('#view').innerHTML=`<div>${head('All-in-One Calculator & Converter','Pick a tool below or from the menu. Everything updates as you type.')}
+  <div class="home-grid">${TOOLS.map(t=>`<a href="#${t.id}"><span class="e">${t.e}</span>${t.t}</a>`).join('')}</div></div>`;
+};
+
+/* Generic unit converter */
+function unitView(key){
+  const d=U[key],names=Object.keys(d.units);
+  const saved=store.get('u_'+key,null);
+  const [a,b]=saved||d.def;
+  $('#view').innerHTML=`<div class="card">${head(d.name+' Converter','Convert between '+names.length+' units.')}
+  <div class="row">
+    <div><label>From</label><input id="v" type="number" value="1" step="any"><select id="fu" style="margin-top:8px">${opts(names,a)}</select></div>
+    <button class="swap" id="sw" title="Swap">⇄</button>
+    <div><label>To</label><input id="out" readonly><select id="tu" style="margin-top:8px">${opts(names,b)}</select></div>
+  </div>
+  <div class="result"><div class="big" id="big"></div></div>
+  <table id="tbl"></table>${d.note?`<p class="note">${d.note}</p>`:''}</div>`;
+  const conv=(v,f,t)=>{
+    if(d.special==='temp')return tempFrom[t](tempTo[f](v));
+    if(d.special==='fuel')return fuelFrom[t](fuelTo[f](v));
+    return v*d.units[f]/d.units[t];
+  };
+  const run=()=>{
+    const v=num('v'),f=$('#fu').value,t=$('#tu').value;store.set('u_'+key,[f,t]);
+    const r=conv(v,f,t);$('#out').value=isNaN(v)?'':fmt(r,8).replace(/,/g,'');
+    $('#big').textContent=isNaN(v)?'Enter a value':`${fmt(v,8)} ${f} = ${fmt(r,8)} ${t}`;
+    $('#tbl').innerHTML=isNaN(v)?'':names.map(n=>`<tr><td>${n}</td><td>${fmt(conv(v,f,n),8)}</td></tr>`).join('');
+  };
+  $('#sw').onclick=()=>{const x=$('#fu').value;$('#fu').value=$('#tu').value;$('#tu').value=x;run()};
+  bind(['v','fu','tu'],run);
+  ['fu','tu'].forEach(i=>document.getElementById(i).addEventListener('change',run));
+}
+Object.keys(U).forEach(k=>V[k]=()=>unitView(k));
+
+/* Currency */
+V.currency=()=>{
+  const codes=Object.keys(CUR_DEFAULT);
+  const [a,b]=store.get('cur_pair',['INR','USD']);
+  const o=s=>codes.map(c=>`<option value="${c}"${c===s?' selected':''}>${c} — ${CUR_NAMES[c]}</option>`).join('');
+  $('#view').innerHTML=`<div class="card">${head('Currency Converter','Rupee, dollar, euro, dirham and 20+ more.')}
+  <div class="row">
+    <div><label>Amount</label><input id="v" type="number" value="1000" step="any"><select id="fu" style="margin-top:8px">${o(a)}</select></div>
+    <button class="swap" id="sw">⇄</button>
+    <div><label>Converted</label><input id="out" readonly><select id="tu" style="margin-top:8px">${o(b)}</select></div>
+  </div>
+  <div class="result"><div class="big" id="big"></div><div class="note" id="unit" style="margin-top:4px"></div></div>
+  <p class="note">⚠️ Rates are approximate mid-market rates from early November 2026 and do not update automatically. Banks and cards charge a margin on top. To use today's rate, edit it below; your edits are saved in this browser.</p>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Edit rates (units per 1 USD)</summary>
+  <div class="grid" id="rates" style="margin-top:12px"></div>
+  <button class="copy" id="reset" style="margin-top:12px">Reset to built-in rates</button></details></div>`;
+  const drawRates=()=>{$('#rates').innerHTML=codes.filter(c=>c!=='USD').map(c=>`<div><label>1 USD = ? ${c}</label><input type="number" step="any" data-c="${c}" value="${CUR[c]}"></div>`).join('')};
+  drawRates();
+  const run=()=>{
+    const v=num('v'),f=$('#fu').value,t=$('#tu').value;store.set('cur_pair',[f,t]);
+    const r=v/CUR[f]*CUR[t];
+    $('#out').value=isNaN(v)?'':r.toFixed(2);
+    $('#big').textContent=isNaN(v)?'Enter an amount':`${fmt(v,2)} ${f} = ${fmt(r,2)} ${t}`;
+    $('#unit').textContent=`1 ${f} = ${fmt(CUR[t]/CUR[f],4)} ${t}  ·  1 ${t} = ${fmt(CUR[f]/CUR[t],4)} ${f}`;
+  };
+  $('#rates').addEventListener('input',e=>{const c=e.target.dataset.c,x=parseFloat(e.target.value);if(c&&x>0){CUR[c]=x;const diff={};codes.forEach(k=>{if(CUR[k]!==CUR_DEFAULT[k])diff[k]=CUR[k]});store.set('cur_rates',diff);run()}});
+  $('#reset').onclick=()=>{CUR=Object.assign({},CUR_DEFAULT);store.set('cur_rates',{});drawRates();run()};
+  $('#sw').onclick=()=>{const x=$('#fu').value;$('#fu').value=$('#tu').value;$('#tu').value=x;run()};
+  bind(['v'],run);['fu','tu'].forEach(i=>document.getElementById(i).addEventListener('change',run));
+};
+
+/* Number base */
+V.base=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Number Base Converter','Type in any box; the others update.')}
+  <div class="grid">${[['dec','Decimal (10)',10],['bin','Binary (2)',2],['oct','Octal (8)',8],['hex','Hexadecimal (16)',16]].map(([i,l])=>`<div><label>${l}</label><input id="${i}" autocomplete="off" spellcheck="false"></div>`).join('')}</div>
+  <p class="note">Whole numbers only (up to very large sizes).</p></div>`;
+  const B={dec:10,bin:2,oct:8,hex:16};
+  const parse=(s,b)=>{s=s.trim().toLowerCase();if(!s)return null;let neg=false;if(s[0]==='-'){neg=true;s=s.slice(1)}const dg='0123456789abcdef'.slice(0,b);let n=0n;for(const ch of s){const k=dg.indexOf(ch);if(k<0)return undefined;n=n*BigInt(b)+BigInt(k)}return neg?-n:n};
+  Object.keys(B).forEach(id=>document.getElementById(id).addEventListener('input',e=>{
+    const n=parse(e.target.value,B[id]);
+    Object.keys(B).forEach(o=>{if(o===id)return;const el=document.getElementById(o);el.value=n===null?'':n===undefined?'invalid':(n<0n?'-':'')+(n<0n?-n:n).toString(B[o]).toUpperCase()});
+  }));
+  $('#dec').value='255';$('#dec').dispatchEvent(new Event('input'));
+};
+
+/* Number to words */
+function wordsIndian(n){
+  const a=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const b=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?'-'+a[x%10]:'');
+  const three=x=>(x>=100?a[Math.floor(x/100)]+' hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+  if(n===0)return 'zero';let s='';const parts=[[1e7,'crore'],[1e5,'lakh'],[1e3,'thousand']];
+  let crore=Math.floor(n/1e7);if(crore){s+=(crore>=1000?wordsIndian(crore):three(crore))+' crore ';n%=1e7}
+  for(const [v,w] of parts.slice(1)){const q=Math.floor(n/v);if(q){s+=two(q)+' '+w+' ';n%=v}}
+  if(n)s+=three(n);return s.trim();
+}
+function wordsIntl(n){
+  if(n===0)return 'zero';const sc=['','thousand','million','billion','trillion'];let s=[],i=0;
+  while(n>0&&i<sc.length){const c=n%1000;if(c)s.unshift(wordsIndian(c)+(sc[i]?' '+sc[i]:''));n=Math.floor(n/1000);i++}return s.join(' ');
+}
+V.words=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Number to Words & Lakh / Crore','Write cheque amounts and switch between Indian and international systems.')}
+  <div class="grid"><div><label>Number</label><input id="n" type="number" value="1250000" step="any"></div></div>
+  <div class="result"><div class="lines">
+   <div><small>Indian format</small><b id="fi"></b></div><div><small>International format</small><b id="fw"></b></div>
+   <div><small>In lakh</small><b id="lk"></b></div><div><small>In crore</small><b id="cr"></b></div>
+   <div><small>In million</small><b id="mn"></b></div><div><small>In billion</small><b id="bn"></b></div></div></div>
+  <div class="result"><small class="note">Indian words (cheque style)</small><div style="font-size:18px;font-weight:600;text-transform:capitalize" id="wi"></div>
+  <small class="note" style="display:block;margin-top:10px">International words</small><div style="font-size:16px;text-transform:capitalize" id="ww"></div></div></div>`;
+  bind(['n'],()=>{
+    const v=num('n');if(isNaN(v)){['fi','fw','lk','cr','mn','bn','wi','ww'].forEach(i=>document.getElementById(i).textContent='—');return}
+    $('#fi').textContent=v.toLocaleString('en-IN',{maximumFractionDigits:2});$('#fw').textContent=v.toLocaleString('en-US',{maximumFractionDigits:2});
+    $('#lk').textContent=fmt(v/1e5,4)+' L';$('#cr').textContent=fmt(v/1e7,4)+' Cr';$('#mn').textContent=fmt(v/1e6,4)+' M';$('#bn').textContent=fmt(v/1e9,4)+' B';
+    const tp=Math.round(Math.abs(v)*100),w=Math.floor(tp/100),p=tp%100;
+    if(w>999999999999999){$('#wi').textContent='Number too large';$('#ww').textContent='';return}
+    const neg=v<0?'minus ':'';
+    $('#wi').textContent=neg+'rupees '+wordsIndian(w)+(p?' and '+wordsIndian(p)+' paise':'')+' only';
+    $('#ww').textContent=neg+wordsIntl(w)+(p?' point '+String(p).padStart(2,'0').split('').map(d=>wordsIndian(+d)).join(' '):'');
+  });
+};
+
+/* ---------- Scientific calculator ---------- */
+function evaluate(src,deg){
+  const s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi');let i=0;
+  const peek=()=>s[i],ws=()=>{while(s[i]===' ')i++};
+  const toR=x=>deg?x*Math.PI/180:x,fromR=x=>deg?x*180/Math.PI:x;
+  const snap=v=>Math.abs(v)<1e-14?0:v;
+  const F={sin:x=>snap(Math.sin(toR(x))),cos:x=>snap(Math.cos(toR(x))),tan:x=>{const c=snap(Math.cos(toR(x)));return c===0?NaN:snap(Math.sin(toR(x)))/c},asin:x=>fromR(Math.asin(x)),acos:x=>fromR(Math.acos(x)),atan:x=>fromR(Math.atan(x)),log:Math.log10,ln:Math.log,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,exp:Math.exp};
+  const fact=n=>{if(n<0||!Number.isInteger(n))throw 'Invalid factorial';if(n>170)return Infinity;let r=1;for(let k=2;k<=n;k++)r*=k;return r};
+  function expr(){let v=term();for(;;){ws();if(peek()==='+'){i++;v+=term()}else if(peek()==='-'){i++;v-=term()}else return v}}
+  function term(){let v=unary();for(;;){ws();const c=peek();if(c==='*'){i++;v*=unary()}else if(c==='/'){i++;v/=unary()}else if(c&&/[a-z(0-9.π]/i.test(c)){v*=unary()}else return v}}
+  function unary(){ws();if(peek()==='-'){i++;return -unary()}if(peek()==='+'){i++;return unary()}return power()}
+  function power(){let b=postfix();ws();if(peek()==='^'){i++;return Math.pow(b,unary())}return b}
+  function postfix(){let v=atom();for(;;){ws();if(peek()==='!'){i++;v=fact(v)}else if(peek()==='%'){i++;v/=100}else return v}}
+  function atom(){ws();const c=peek();
+    if(c==='('){i++;const v=expr();ws();if(peek()===')')i++;return v}
+    if(/[0-9.]/.test(c)){let j=i;while(/[0-9.]/.test(s[i]||''))i++;const n=parseFloat(s.slice(j,i));if(isNaN(n))throw 'Syntax';return n}
+    if(/[a-z]/i.test(c)){let j=i;while(/[a-z]/i.test(s[i]||''))i++;const name=s.slice(j,i).toLowerCase();
+      if(name==='pi')return Math.PI;if(name==='e')return Math.E;if(name==='ans')return LAST;
+      if(F[name]){ws();return F[name](atom())}throw 'Unknown: '+name}
+    throw 'Syntax error'}
+  const r=expr();ws();if(i<s.length)throw 'Syntax error';return r;
+}
+let LAST=0;
+V.calculator=()=>{
+  let deg=store.get('deg',true),expr='',hist=store.get('hist',[]);
+  const K=[['sin','cos','tan','deg','AC'],['asin','acos','atan','(',')'],['ln','log','√','x²','^'],['π','e','x!','%','÷'],['7','8','9','⌫','×'],['4','5','6','1/x','−'],['1','2','3','Ans','+'],['0','.','EXP','±','=']];
+  $('#view').innerHTML=`<div class="card calc">${head('Scientific Calculator','Tap the keys (or type on a keyboard). Tap a history line to reuse it.')}
+  <div class="disp"><div class="expr" id="ex"></div><div class="val" id="vl">0</div></div>
+  <div class="keys">${K.flat().map(k=>`<button data-k="${k}" class="${k==='='?'eq':/^[÷×−+^]$/.test(k)?'op':/^[0-9.]$/.test(k)?'':'fn'}">${k}</button>`).join('')}</div>
+  <div class="hist" id="hs"></div></div>`;
+  const degBtn=document.querySelector('[data-k="deg"]');
+  let fresh=false;
+  const draw=(res)=>{$('#ex').textContent=expr;degBtn.textContent=deg?'DEG':'RAD';
+    $('#hs').innerHTML=hist.map(h=>`<div data-e="${h.e.replace(/"/g,'&quot;')}">${h.e} = <b>${h.r}</b></div>`).join('');
+    if(res!==undefined){$('#vl').textContent=res;return}
+    try{const r=expr?evaluate(expr,deg):0;$('#vl').textContent=expr?fmt(r,10):'0';$('#vl').style.opacity=.55}catch(e){$('#vl').style.opacity=.55}};
+  const press=k=>{
+    if(fresh){fresh=false;if(!/^([÷×−+^%=⌫]|x²|x!|1\/x|±|deg|EXP)$/.test(k))expr=''}
+    if(k==='AC'){expr='';draw();$('#vl').textContent='0';return}
+    if(k==='⌫'){expr=expr.replace(/(asin|acos|atan|sin|cos|tan|sqrt|log|ln|Ans)\($|Ans$|.$/,'');draw();return}
+    if(k==='deg'){deg=!deg;store.set('deg',deg);draw();return}
+    if(k==='='){if(!expr)return;try{const r=evaluate(expr,deg);if(!isFinite(r)&&isNaN(r))throw 0;LAST=r;const out=fmt(r,10);hist.unshift({e:expr,r:out});hist=hist.slice(0,20);store.set('hist',hist);expr=String(+r.toPrecision(15)).replace(/^(.*)e([+-]\d+)$/,'($1*10^($2))');fresh=true;$('#vl').style.opacity=1;draw(out);$('#ex').textContent='';}catch(e){$('#vl').style.opacity=1;draw('Error')}return}
+    const map={'√':'sqrt(','x²':'^2','x!':'!','1/x':'^(-1)','EXP':'e','±':null,'Ans':'Ans'};
+    if(k==='±'){expr=expr?'-('+expr+')':'-';draw();return}
+    if(['sin','cos','tan','asin','acos','atan','ln','log'].includes(k)){expr+=k+'(';draw();return}
+    if(k==='EXP'){expr+='*10^';draw();return}
+    expr+=k in map?map[k]:k;draw();
+  };
+  document.querySelector('.keys').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)press(k)});
+  $('#hs').addEventListener('click',e=>{const d=e.target.closest('[data-e]');if(d){expr=d.dataset.e;draw()}});
+  V._key=e=>{if(e.target.tagName==='INPUT')return;const m={'*':'×','/':'÷','-':'−','Enter':'=','=':'=','Backspace':'⌫','Escape':'AC'};
+    let k=m[e.key]||e.key;if(/^[0-9.+^()%!]$/.test(k)||['×','÷','−','=','⌫','AC'].includes(k)){e.preventDefault();press(k)}};
+  draw();
+};
+
+/* ---------- simple calculators ---------- */
+V.percentage=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Percentage Calculator','Four common percentage questions.')}
+  ${[['p1','What is',' % of ','?'],['p2','',' is what % of ','?'],['p3','% change from',' to ','?'],['p4','',' is ',' % of what?']].map(([id,a,b,c])=>`
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">${a?`<span>${a}</span>`:''}<input id="${id}a" type="number" step="any" style="width:130px"><span>${b}</span><input id="${id}b" type="number" step="any" style="width:130px"><span>${c}</span><b id="${id}r" style="color:var(--accent);font-size:18px"></b></div>`).join('')}</div>`;
+  const s=(id,v)=>$('#'+id+'a').value=v;s('p1',15);$('#p1b').value=2000;s('p2',300);$('#p2b').value=1200;s('p3',80);$('#p3b').value=100;s('p4',50);$('#p4b').value=20;
+  bind(['p1a','p1b','p2a','p2b','p3a','p3b','p4a','p4b'],()=>{
+    const g=i=>num(i);
+    $('#p1r').textContent='= '+fmt(g('p1a')/100*g('p1b'),4);
+    $('#p2r').textContent='= '+fmt(g('p2a')/g('p2b')*100,4)+'%';
+    const ch=(g('p3b')-g('p3a'))/Math.abs(g('p3a'))*100;$('#p3r').textContent='= '+(ch>0?'+':'')+fmt(ch,4)+'%';
+    $('#p4r').textContent='= '+fmt(g('p4a')/(g('p4b')/100),4);
+  });
+};
+V.gst=()=>{
+  $('#view').innerHTML=`<div class="card">${head('GST Calculator','Add GST to a price, or pull GST out of a price that already includes it.')}
+  <div class="seg" id="mode"><button data-m="add" class="on">Add GST</button><button data-m="rem">Remove GST</button></div>
+  <div class="grid"><div><label>Amount (₹)</label><input id="a" type="number" value="1000" step="any"></div>
+  <div><label>GST rate</label><select id="r">${[0,3,5,12,18,28,40].map(x=>`<option value="${x}"${x===18?' selected':''}>${x}%</option>`).join('')}</select></div></div>
+  <div class="result"><div class="lines"><div><small>Net amount</small><b id="net"></b></div><div><small>GST</small><b id="tax"></b></div><div><small>CGST / SGST (each)</small><b id="half"></b></div><div><small>Total</small><b id="tot"></b></div></div></div>
+  <p class="note">As of late 2026 the main GST slabs are 5% and 18%, with 40% on luxury/sin goods; 3%, 12% and 28% are kept for older bills and special items. Check the rate for your item.</p></div>`;
+  let m='add';$('#mode').onclick=e=>{if(e.target.dataset.m){m=e.target.dataset.m;[...$('#mode').children].forEach(b=>b.classList.toggle('on',b===e.target));run()}};
+  const run=()=>{const a=num('a'),r=+$('#r').value/100;let net,tax;if(m==='add'){net=a;tax=a*r}else{net=a/(1+r);tax=a-net}
+    $('#net').textContent=inr(net);$('#tax').textContent=inr(tax);$('#half').textContent=inr(tax/2);$('#tot').textContent=inr(net+tax)};
+  bind(['a','r'],run);$('#r').addEventListener('change',run);
+};
+V.discount=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Discount Calculator','Includes an optional second discount (e.g. "extra 10% off").')}
+  <div class="grid"><div><label>Original price</label><input id="p" type="number" value="2499" step="any"></div><div><label>Discount %</label><input id="d" type="number" value="30" step="any"></div><div><label>Extra discount % (optional)</label><input id="d2" type="number" value="0" step="any"></div></div>
+  <div class="result"><div class="lines"><div><small>You pay</small><b id="pay"></b></div><div><small>You save</small><b id="save"></b></div><div><small>Effective discount</small><b id="eff"></b></div></div></div></div>`;
+  bind(['p','d','d2'],()=>{const p=num('p'),d=num('d')||0,d2=num('d2')||0;const pay=p*(1-d/100)*(1-d2/100);
+    $('#pay').textContent=inr(pay);$('#save').textContent=inr(p-pay);$('#eff').textContent=fmt((1-pay/p)*100,2)+'%'});
+};
+V.tip=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Tip & Bill Split','Split a restaurant bill among friends.')}
+  <div class="grid"><div><label>Bill amount</label><input id="b" type="number" value="3200" step="any"></div><div><label>Tip %</label><input id="t" type="number" value="10" step="any"></div><div><label>People</label><input id="n" type="number" value="4" min="1"></div></div>
+  <div class="result"><div class="lines"><div><small>Tip</small><b id="tp"></b></div><div><small>Total</small><b id="tt"></b></div><div><small>Each person pays</small><b id="ea" style="color:var(--accent)"></b></div></div></div></div>`;
+  bind(['b','t','n'],()=>{const b=num('b'),t=num('t')||0,n=Math.max(1,num('n')||1);const tip=b*t/100;$('#tp').textContent=inr(tip);$('#tt').textContent=inr(b+tip);$('#ea').textContent=inr((b+tip)/n)});
+};
+
+/* Finance */
+V.emi=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Loan EMI Calculator','Home, car, personal or education loan.')}
+  <div class="grid"><div><label>Loan amount (₹)</label><input id="p" type="number" value="2500000" step="any"></div><div><label>Interest rate (% per year)</label><input id="r" type="number" value="8.5" step="any"></div><div><label>Tenure (years)</label><input id="y" type="number" value="20" step="any"></div></div>
+  <div class="result"><div class="big" id="emiv"></div><div class="lines"><div><small>Total interest</small><b id="ti"></b></div><div><small>Total payment</small><b id="tp"></b></div><div><small>Interest share</small><b id="sh"></b></div></div></div>
+  <table id="sch"></table></div>`;
+  bind(['p','r','y'],()=>{const P=num('p'),R=num('r')/1200,N=Math.round(num('y')*12);
+    const E=R===0?P/N:P*R*Math.pow(1+R,N)/(Math.pow(1+R,N)-1);
+    $('#emiv').textContent='Monthly EMI: '+inr(E);$('#ti').textContent=inr(E*N-P);$('#tp').textContent=inr(E*N);$('#sh').textContent=fmt((E*N-P)/(E*N)*100,1)+'%';
+    if(!isFinite(E)){$('#sch').innerHTML='';return}
+    let bal=P,rows='<tr><td><b>Year</b></td><td><b>Principal · Interest · Balance</b></td></tr>';
+    for(let y=1;y<=Math.ceil(N/12);y++){let pp=0,ii=0;for(let m=0;m<12&&bal>0.005;m++){const it=bal*R,pr=Math.min(E-it,bal);ii+=it;pp+=pr;bal-=pr}rows+=`<tr><td>Year ${y}</td><td>${inr(pp)} · ${inr(ii)} · ${inr(Math.max(bal,0))}</td></tr>`}
+    $('#sch').innerHTML=rows});
+};
+V.sip=()=>{
+  $('#view').innerHTML=`<div class="card">${head('SIP & Lumpsum Calculator','Estimated growth of mutual fund investments.')}
+  <div class="seg" id="mode"><button data-m="sip" class="on">SIP (monthly)</button><button data-m="lump">Lumpsum</button></div>
+  <div class="grid"><div><label id="al">Monthly investment (₹)</label><input id="a" type="number" value="5000" step="any"></div><div><label>Expected return (% per year)</label><input id="r" type="number" value="12" step="any"></div><div><label>Time (years)</label><input id="y" type="number" value="10" step="any"></div><div id="suw"><label>Yearly step-up % (optional)</label><input id="su" type="number" value="0" step="any"></div></div>
+  <div class="result"><div class="big" id="fv"></div><div class="lines"><div><small>Invested</small><b id="inv"></b></div><div><small>Estimated gains</small><b id="gn"></b></div></div></div>
+  <p class="note">Returns are not guaranteed; this is an estimate at a constant rate.</p></div>`;
+  let m='sip';$('#mode').onclick=e=>{if(e.target.dataset.m){m=e.target.dataset.m;[...$('#mode').children].forEach(b=>b.classList.toggle('on',b===e.target));$('#al').textContent=m==='sip'?'Monthly investment (₹)':'One-time investment (₹)';$('#suw').style.display=m==='sip'?'':'none';$('#a').value=m==='sip'?5000:100000;run()}};
+  const run=()=>{const a=num('a'),r=num('r')/100,y=num('y'),su=(num('su')||0)/100;let fv=0,inv=0;
+    if(m==='sip'){const i=r/12,N=Math.round(y*12);let amt=a;for(let k=0;k<N;k++){if(k>0&&k%12===0)amt*=1+su;fv=(fv+amt)*(1+i);inv+=amt}}
+    else{inv=a;fv=a*Math.pow(1+r,y)}
+    $('#fv').textContent='Future value: '+inr(fv);$('#inv').textContent=inr(inv);$('#gn').textContent=inr(fv-inv)};
+  bind(['a','r','y','su'],run);
+};
+V.interest=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Simple & Compound Interest','Compare both side by side.')}
+  <div class="grid"><div><label>Principal</label><input id="p" type="number" value="100000" step="any"></div><div><label>Rate (% per year)</label><input id="r" type="number" value="7" step="any"></div><div><label>Time (years)</label><input id="t" type="number" value="5" step="any"></div>
+  <div><label>Compounding</label><select id="c"><option value="1">Yearly</option><option value="2">Half-yearly</option><option value="4" selected>Quarterly</option><option value="12">Monthly</option><option value="365">Daily</option></select></div></div>
+  <div class="result"><div class="lines"><div><small>Simple interest</small><b id="si"></b></div><div><small>Amount (simple)</small><b id="sa"></b></div><div><small>Compound interest</small><b id="ci"></b></div><div><small>Amount (compound)</small><b id="ca"></b></div></div></div></div>`;
+  const run=()=>{const P=num('p'),r=num('r')/100,t=num('t'),n=+$('#c').value;const si=P*r*t,ca=P*Math.pow(1+r/n,n*t);
+    $('#si').textContent=inr(si);$('#sa').textContent=inr(P+si);$('#ci').textContent=inr(ca-P);$('#ca').textContent=inr(ca)};
+  bind(['p','r','t','c'],run);$('#c').addEventListener('change',run);
+};
+V.fd=()=>{
+  $('#view').innerHTML=`<div class="card">${head('FD / RD Calculator','Fixed or recurring deposit maturity, compounded quarterly (as most Indian banks do).')}
+  <div class="seg" id="mode"><button data-m="fd" class="on">Fixed Deposit</button><button data-m="rd">Recurring Deposit</button></div>
+  <div class="grid"><div><label id="al">Deposit (₹)</label><input id="a" type="number" value="100000" step="any"></div><div><label>Interest rate (% per year)</label><input id="r" type="number" value="7" step="any"></div><div><label>Tenure (months)</label><input id="m" type="number" value="24"></div></div>
+  <div class="result"><div class="big" id="mv"></div><div class="lines"><div><small>Invested</small><b id="inv"></b></div><div><small>Interest earned</small><b id="ie"></b></div></div></div></div>`;
+  let mode='fd';$('#mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;[...$('#mode').children].forEach(b=>b.classList.toggle('on',b===e.target));$('#al').textContent=mode==='fd'?'Deposit (₹)':'Monthly deposit (₹)';$('#a').value=mode==='fd'?100000:5000;run()}};
+  const run=()=>{const a=num('a'),r=num('r')/100,M=Math.round(num('m'));let mv=0,inv=0;
+    if(mode==='fd'){inv=a;mv=a*Math.pow(1+r/4,4*M/12)}
+    else{for(let k=0;k<M;k++){mv+=a*Math.pow(1+r/4,4*(M-k)/12);inv+=a}}
+    $('#mv').textContent='Maturity value: '+inr(mv);$('#inv').textContent=inr(inv);$('#ie').textContent=inr(mv-inv)};
+  bind(['a','r','m'],run);
+};
+
+/* Health & life */
+V.bmi=()=>{
+  $('#view').innerHTML=`<div class="card">${head('BMI Calculator','Body Mass Index for adults.')}
+  <div class="seg" id="mode"><button data-m="m" class="on">cm / kg</button><button data-m="i">ft-in / lb</button></div>
+  <div class="grid" id="ins"></div>
+  <div class="result"><div class="big" id="bmiv"></div><div id="cat" style="font-weight:600;margin-top:4px"></div><div class="note" id="rng"></div></div>
+  <p class="note">Categories use WHO adult ranges (Under 18.5 · Normal 18.5–24.9 · Overweight 25–29.9 · Obese 30+). Indian health guidelines often use lower cut-offs (overweight from 23). BMI is a rough screen and does not account for muscle or body shape.</p></div>`;
+  let m='m';
+  const drawIns=()=>{$('#ins').innerHTML=m==='m'?`<div><label>Height (cm)</label><input id="h" type="number" value="170" step="any"></div><div><label>Weight (kg)</label><input id="w" type="number" value="68" step="any"></div>`:`<div><label>Height (feet)</label><input id="hf" type="number" value="5"></div><div><label>Inches</label><input id="hi" type="number" value="7" step="any"></div><div><label>Weight (lb)</label><input id="w" type="number" value="150" step="any"></div>`;
+    bind(m==='m'?['h','w']:['hf','hi','w'],run)};
+  const run=()=>{let h,w;if(m==='m'){h=num('h')/100;w=num('w')}else{h=((num('hf')||0)*12+(num('hi')||0))*0.0254;w=num('w')*0.45359237}
+    const b=w/(h*h);$('#bmiv').textContent=isFinite(b)?'BMI '+b.toFixed(1):'—';
+    $('#cat').textContent=!isFinite(b)?'':b<18.5?'Underweight':b<25?'Normal weight':b<30?'Overweight':'Obese';
+    $('#rng').textContent=isFinite(h)&&h>0?`Normal-weight range for this height: ${m==='m'?(18.5*h*h).toFixed(1)+'–'+(24.9*h*h).toFixed(1)+' kg':(18.5*h*h/0.45359237).toFixed(0)+'–'+(24.9*h*h/0.45359237).toFixed(0)+' lb'}`:''};
+  $('#mode').onclick=e=>{if(e.target.dataset.m){m=e.target.dataset.m;[...$('#mode').children].forEach(b=>b.classList.toggle('on',b===e.target));drawIns()}};
+  drawIns();
+};
+const isoToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function ymd(a,b){let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}if(m<0){y--;m+=12}return [y,m,d]}
+V.age=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Age Calculator','Exact age and next birthday.')}
+  <div class="grid"><div><label>Date of birth</label><input id="dob" type="date" value="2000-01-15"></div><div><label>Age on date</label><input id="on" type="date" value="${isoToday()}"></div></div>
+  <div class="result"><div class="big" id="ag"></div><div class="lines"><div><small>Total months</small><b id="tm"></b></div><div><small>Total weeks</small><b id="tw"></b></div><div><small>Total days</small><b id="td"></b></div><div><small>Next birthday</small><b id="nb"></b></div></div></div></div>`;
+  bind(['dob','on'],()=>{const a=new Date($('#dob').value+'T00:00'),b=new Date($('#on').value+'T00:00');if(isNaN(a)||isNaN(b)||b<a){$('#ag').textContent='Check the dates';return}
+    const [y,m,d]=ymd(a,b);const days=Math.round((b-a)/864e5);$('#ag').textContent=`${y} years, ${m} months, ${d} days`;
+    $('#tm').textContent=(y*12+m).toLocaleString('en-IN');$('#tw').textContent=Math.floor(days/7).toLocaleString('en-IN');$('#td').textContent=days.toLocaleString('en-IN');
+    let nb=new Date(b.getFullYear(),a.getMonth(),a.getDate());if(nb<=b)nb=new Date(b.getFullYear()+1,a.getMonth(),a.getDate());const left=Math.round((nb-b)/864e5);
+    $('#nb').textContent=`in ${left} days (${nb.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})})`});
+};
+V.datediff=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Date Difference & Add Days','Days between two dates, or a date plus/minus some days.')}
+  <div class="grid"><div><label>Start date</label><input id="s" type="date" value="${isoToday()}"></div><div><label>End date</label><input id="e" type="date" value="${new Date().getFullYear()}-12-31"></div></div>
+  <div class="result"><div class="big" id="dd"></div><div class="lines"><div><small>Y / M / D</small><b id="ym"></b></div><div><small>Weeks</small><b id="wk"></b></div><div><small>Weekdays (Mon–Fri)</small><b id="wd"></b></div></div></div>
+  <div class="grid" style="margin-top:22px"><div><label>Add / subtract days to start date</label><input id="ad" type="number" value="90"></div></div>
+  <div class="result"><div class="big" id="res"></div></div></div>`;
+  bind(['s','e','ad'],()=>{const a=new Date($('#s').value+'T00:00'),b=new Date($('#e').value+'T00:00');
+    if(!isNaN(a)&&!isNaN(b)){const lo=a<b?a:b,hi=a<b?b:a;const days=Math.round((hi-lo)/864e5);$('#dd').textContent=days.toLocaleString('en-IN')+' days';
+      const [y,m,d]=ymd(lo,hi);$('#ym').textContent=`${y}y ${m}m ${d}d`;$('#wk').textContent=fmt(days/7,2);
+      let wd=0;for(let t=new Date(lo);t<hi;t.setDate(t.getDate()+1)){const g=t.getDay();if(g&&g<6)wd++}$('#wd').textContent=wd.toLocaleString('en-IN')}
+    const n=parseInt($('#ad').value);if(!isNaN(a)&&!isNaN(n)){const r=new Date(a);r.setDate(r.getDate()+n);$('#res').textContent=r.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}});
+};
+V.fuelcost=()=>{
+  $('#view').innerHTML=`<div class="card">${head('Trip Fuel Cost','How much fuel a trip needs and what it costs.')}
+  <div class="grid"><div><label>Distance (km)</label><input id="d" type="number" value="350" step="any"></div><div><label>Mileage (km/litre)</label><input id="m" type="number" value="15" step="any"></div><div><label>Fuel price (₹/litre)</label><input id="p" type="number" value="103" step="any"></div><div><label>People sharing</label><input id="n" type="number" value="1" min="1"></div></div>
+  <div class="result"><div class="lines"><div><small>Fuel needed</small><b id="f"></b></div><div><small>Total cost</small><b id="c"></b></div><div><small>Cost per km</small><b id="k"></b></div><div><small>Per person</small><b id="pp"></b></div></div></div>
+  <p class="note">Fuel price varies by city; enter your local price.</p></div>`;
+  bind(['d','m','p','n'],()=>{const d=num('d'),m=num('m'),p=num('p'),n=Math.max(1,num('n')||1);const f=d/m;$('#f').textContent=fmt(f,2)+' L';$('#c').textContent=inr(f*p);$('#k').textContent=inr(p/m);$('#pp').textContent=inr(f*p/n)});
+};
+
+/* ---------- Router ---------- */
+function route(){
+  V._key=null;const id=location.hash.slice(1);(V[id]||V.home)();markNav();
+  $('#side').classList.remove('open');window.scrollTo(0,0);
+  const t=TOOLS.find(x=>x.id===id);$('#tbt').textContent=t?t.t:'CalcHub';document.title=(t?t.t+' · ':'')+'All-in-One Calculator & Converter';
+}
+document.addEventListener('keydown',e=>{V._key&&V._key(e)});
+window.addEventListener('hashchange',route);
+$('#search').addEventListener('input',e=>buildNav(e.target.value));
+$('#search').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('#nav a');if(a)location.hash=a.dataset.id}});
+$('#menu').onclick=()=>$('#side').classList.add('open');
+document.addEventListener('click',e=>{const s=$('#side');if(s.classList.contains('open')&&!s.contains(e.target)&&e.target.id!=='menu')s.classList.remove('open')});
+const applyTheme=t=>{document.documentElement.dataset.theme=t;store.set('theme',t);try{window.AndroidApp&&AndroidApp.setTheme(t)}catch(e){}};
+applyTheme(store.get('theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#theme').onclick=$('#theme2').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+/* Android back button: close the menu first, then let the app go back */
+window.appBack=()=>{const s=$('#side');if(s.classList.contains('open')){s.classList.remove('open');return 'handled'}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();return 'web'};
+window.addEventListener('DOMContentLoaded',()=>{buildNav();route()});
+</script>
+<script src="extra-tools.js"></script>
+</body>
+</html>
